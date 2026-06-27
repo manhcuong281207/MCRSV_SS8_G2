@@ -1,0 +1,50 @@
+eureka:
+    client:
+        register-with-eureka: true
+        fetch-registry: true
+        service-url:
+            defaultZone: http://localhost:8761/eureka/
+
+server:
+    port: 8083
+
+spring:
+    application:
+        name: Appointment-service
+    datasource:
+        url: jdbc:postgresql://localhost:5432/appointmentss6db
+        username: postgres
+        password: Manhcuong281207@
+        driver-class-name: org.postgresql.Driver
+    jpa:
+        hibernate:
+            ddl-auto: update
+        show-sql: true
+        properties:
+            hibernate:
+                dialect: org.hibernate.dialect.PostgreSQLDialect
+
+resilience4j:
+    circuitbreaker:
+        instances:
+            doctorServiceCB:
+                failure-rate-threshold: 50
+                minimum-number-of-calls: 5
+                wait-duration-in-open-state: 10s
+                permitted-number-of-calls-in-half-open-state: 3
+                ignore-exceptions:
+                    - com.example.appointmentservice.exception.PatientServiceException
+    retry:
+        instances:
+            patientRetry:
+                max-attempts: 3
+                wait-duration: 2s
+                retry-exceptions:
+                    - org.springframework.web.client.ResourceAccessException
+                    - feign.RetryableException
+                    - feign.FeignException
+                    - java.net.ConnectException
+
+logging:
+    level:
+        io.github.resilience4j: DEBUG
